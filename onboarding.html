@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKOR - Onboarding Premium</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        primaryHover: '#4f46e5',
+                        surface: '#ffffff',
+                        background: '#f8fafc',
+                        border: '#eef2f6',
+                        textMain: '#0f172a',
+                        textMuted: '#64748b'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'premium': '20px',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body {
+            background-color: #fdfdfd;
+            color: #0f172a;
+            overflow: hidden;
+        }
+
+        .mesh-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(139, 92, 246, 0.05) 0px, transparent 50%);
+        }
+        
+        .premium-card {
+            background: white;
+            border: 1px solid rgba(0,0,0,0.04);
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.05);
+            border-radius: 24px;
+        }
+
+        .option-button {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #6366f1;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
+        }
+
+        .input-glow:focus {
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            border-color: #6366f1;
+            outline: none;
+        }
+
+        ::-webkit-scrollbar { display: none; }
+
+        .efficiency-gradient {
+            background: linear-gradient(90deg, #fee2e2 0%, #ffedd5 25%, #fef9c3 50%, #ecfccb 75%, #dcfce7 100%);
+        }
+
+        .circular-chart {
+            max-width: 100px;
+            max-height: 100px;
+        }
+        .circle-bg { fill: none; stroke: #f1f5f9; stroke-width: 3; }
+        .circle { fill: none; stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 0.3s ease; }
+
+        /* Custom Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #6366f1;
+            cursor: pointer;
+            margin-top: -9px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #f1f5f9;
+            border-radius: 2px;
+        }
+
+        .progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(0,0,0,0.03);
+            z-index: 100;
+        }
+
+        /* Vertical Report Button */
+        .report-button {
+            position: fixed;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #0084f5;
+            color: white;
+            padding: 20px 12px;
+            border-radius: 20px 0 0 20px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: -5px 0 25px rgba(0, 132, 245, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .report-button:hover {
+            padding-right: 20px;
+            background: #0072d3;
+        }
+        .report-button span {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="antialiased h-screen flex flex-col font-sans text-textMain">
+    <div class="mesh-bg"></div>
+    <div id="root" class="flex-grow flex flex-col h-full relative"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        const STEPS = [
+            { id: 'status', type: 'select', title: "Quelle est votre situation professionnelle actuelle ?", options: [ { id: "s1", icon: "ph-siren", text: "Sans emploi et à la recherche d'une opportunité" }, { id: "s2", icon: "ph-magnifying-glass", text: "Sans emploi mais pas pressé(e)" }, { id: "s3", icon: "ph-lightning", text: "En poste mais ouvert(e) au changement" }, { id: "s4", icon: "ph-compass", text: "En poste et à l'écoute d'opportunités meilleures" } ] },
+            { id: 'timing', type: 'select', title: "Quand souhaitez-vous commencer votre recherche d'emploi ?", options: [ { id: "t1", text: "J'ai déjà commencé" }, { id: "t2", text: "Immédiatement" }, { id: "t3", text: "Dans quelques semaines" }, { id: "t4", text: "Dans un mois ou plus" }, { id: "t5", text: "Je ne suis pas encore sûr(e)" } ] },
+            { id: 'info1', type: 'info', icon: '⏳', title: "Économisez 90% de votre temps de candidature", subtitle: "Ne passez pas 20 heures par semaine à cliquer sur des boutons. L'IA s'occupe du travail ennuyeux." },
+            { id: 'job_titles', type: 'tags', title: "Quels sont les intitulés de poste que vous recherchez ?", placeholder: "Saisissez et appuyez sur Entrée", popular: ["Manager", "Chef de Projet", "Ingénieur Logiciel", "Directeur Commercial", "Data Analyst", "Responsable Client"] },
+            { id: 'info_market', type: 'info', icon: '🌱', title: "Le marché s'annonce très prometteur pour vous", subtitle: "Nous avons repéré plus de 1186 postes vacants correspondant à votre profil." },
+            { id: 'job_level', type: 'grid_checkbox', title: "Quel niveau de poste recherchez-vous ?", options: [ { id: "jl1", text: "Stage" }, { id: "jl2", text: "Junior / Débutant" }, { id: "jl3", text: "Intermédiaire" }, { id: "jl4", text: "Senior" }, { id: "jl5", text: "Leadership / Management" }, { id: "jl6", text: "Exécutif / Direction" }, { id: "jl_all", text: "Tout sélectionner (6)" } ] },
+            { id: 'experience_years', type: 'slider', title: "Combien d'années d'expérience avez-vous ?", min: 0, max: 30, unit: "ans", suffix: "+" },
+            { id: 'job_types', type: 'list_checkbox', title: "À quels types de contrats êtes-vous ouvert(e) ?", options: [ { id: "jt1", text: "Temps plein" }, { id: "jt2", text: "Temps partiel" }, { id: "jt3", text: "Contrat / Freelance" }, { id: "jt_all", text: "Tout sélectionner (3)" } ] },
+            { id: 'work_setup', type: 'select', title: "Quel environnement vous convient le mieux ?", options: [ { id: "ws1", icon: "ph-house", text: "Télétravail uniquement" }, { id: "ws2", icon: "ph-buildings", text: "Sur site ou Hybride uniquement" }, { id: "ws3", icon: "ph-arrows-clockwise", text: "Aucune préférence" } ] },
+            { id: 'info2', type: 'info', icon: '🎯', title: "Vous êtes désormais mieux classé(e) que 60% des candidats", subtitle: "SKOR va maintenant vous aider à traduire ce travail acharné en un poste offrant une véritable évolution." },
+            { id: 'education', type: 'grid_select', title: "Quel est votre plus haut niveau d'études ?", options: [ { id: "ed1", text: "Lycée / Baccalauréat" }, { id: "ed2", text: "Études supérieures partielles" }, { id: "ed3", text: "Certificat ou diplôme" }, { id: "ed4", text: "Bac +2 / BTS / DUT" }, { id: "ed5", text: "Licence / Bachelor" }, { id: "ed6", text: "Master / Ingénieur" }, { id: "ed7", text: "Doctorat" }, { id: "ed8", text: "Autre" } ] },
+            { id: 'salary', type: 'slider', title: "Quelles sont vos attentes salariales minimales ?", min: 5000, max: 30000, step: 1000, unit: "dhs", suffix: "+", prefix: "" },
+            { id: 'timezone', type: 'grid_select', title: "Quel est votre fuseau horaire actuel ?", options: [ { id: "tz1", text: "GMT / UTC (ex: Maroc, UK)" }, { id: "tz2", text: "CET / Europe Centrale (ex: France)" }, { id: "tz3", text: "EET / Europe de l'Est" }, { id: "tz4", text: "EST / Heure de l'Est" }, { id: "tz5", text: "PST / Heure du Pacifique" }, { id: "tz6", text: "Autre" } ] },
+            { id: 'authorized', type: 'select', title: "Êtes-vous autorisé(e) à travailler au Maroc ?", options: [ { id: "auth1", iconColor: "text-green-500", icon: "ph-check-circle", text: "Oui" }, { id: "auth2", iconColor: "text-red-500", icon: "ph-x-circle", text: "Non" } ] },
+            { id: 'sponsorship', type: 'select', title: "Aurez-vous besoin d'un parrainage ?", options: [ { id: "sp1", iconColor: "text-green-500", icon: "ph-check-circle", text: "Oui" }, { id: "sp2", iconColor: "text-red-500", icon: "ph-x-circle", text: "Non" }, { id: "sp3", iconColor: "text-gray-400", icon: "ph-question", text: "Je ne suis pas sûr(e)" } ] },
+            { id: 'info_trust', type: 'info', icon: '💜', title: "Nous apprécions votre confiance", subtitle: "Cela aide l'IA à remplir automatiquement les candidatures pour vous." },
+            { id: 'ethnicity', type: 'grid_checkbox', title: "Quelle est votre origine ethnique / raciale ?", options: [ { id: "et1", text: "Asiatique" }, { id: "et2", text: "Noir(e) ou Afro-descendant(e)" }, { id: "et3", text: "Hispanique ou Latino" }, { id: "et4", text: "Amérindien" }, { id: "et5", text: "Hawaïen" }, { id: "et6", text: "Blanc(he)" }, { id: "et7", text: "Autre" }, { id: "et_all", text: "Préfère ne pas répondre" } ] },
+            { id: 'gender', type: 'select', title: "Quel est votre genre ?", options: [ { id: "g1", icon: "ph-gender-female", iconColor: "text-pink-500", text: "Femme" }, { id: "g2", icon: "ph-gender-male", iconColor: "text-blue-500", text: "Homme" }, { id: "g3", icon: "ph-minus-circle", iconColor: "text-gray-400", text: "Préfère ne pas préciser" } ] },
+            { id: 'disability', type: 'select_with_warning', title: "Avez-vous (ou avez-vous eu) un handicap ?", options: [ { id: "d1", iconColor: "text-green-500", icon: "ph-check-circle", text: "Oui" }, { id: "d2", iconColor: "text-red-500", icon: "ph-x-circle", text: "Non" }, { id: "d3", iconColor: "text-gray-400", icon: "ph-minus-circle", text: "Préfère ne pas répondre" } ], warning: "Les handicaps peuvent être physiques, sensoriels, neurologiques ou chroniques." },
+            { id: 'clearance', type: 'select', title: "Avez-vous une habilitation de sécurité ?", options: [ { id: "cl1", iconColor: "text-green-500", icon: "ph-check-circle", text: "Oui" }, { id: "cl2", iconColor: "text-red-500", icon: "ph-x-circle", text: "Non" } ] },
+            { id: 'efficiency_profile', type: 'efficiency_profile', title: "Votre profil d'efficacité IA" },
+            { id: 'start_date', type: 'select_date', title: "Quand pouvez-vous commencer ?", options: [ { id: "sd1", text: "Dès que possible (ASAP)" }, { id: "sd2", text: "Sélectionner une date" } ] },
+            { id: 'roadmap', type: 'roadmap', title: "Votre feuille de route personnalisée" },
+            { id: 'analyzing', type: 'analyzing', title: "Analyse en cours..." },
+            { id: 'account', type: 'account', title: "Créez votre compte SKOR" },
+            { id: 'success_path', type: 'success_path', title: "Votre agent IA est prêt !" }
+        ];
+
+        function Logo() {
+            return (
+                <div class="flex flex-col items-center gap-1 mb-8">
+                    <img src="assets/images/logo.png" alt="SKOR Logo" class="h-10 w-auto object-contain" />
+                </div>
+            );
+        }
+
+        function App() {
+            const [currentStep, setCurrentStep] = useState(0);
+            const [answers, setAnswers] = useState({});
+            const [direction, setDirection] = useState(1);
+            const [isCompleted, setIsCompleted] = useState(false);
+            const [tags, setTags] = useState([]);
+            const [tagInput, setTagInput] = useState("");
+            const [sliderValues, setSliderValues] = useState({});
+            const [dateValue, setDateValue] = useState("");
+            const [emailValue, setEmailValue] = useState("");
+            const [analysisProgress, setAnalysisProgress] = useState(0);
+            const [showReportModal, setShowReportModal] = useState(false);
+            const [reportStep, setReportStep] = useState(1);
+            const [reportIssue, setReportIssue] = useState("");
+
+            const step = STEPS[currentStep];
+            const progress = ((currentStep + 1) / STEPS.length) * 100;
+
+            useEffect(() => {
+                if (step.type === 'analyzing') {
+                    setAnalysisProgress(0);
+                    const interval = setInterval(() => {
+                        setAnalysisProgress(prev => {
+                            if (prev >= 100) { clearInterval(interval); return 100; }
+                            return prev + Math.floor(Math.random() * 15) + 5;
+                        });
+                    }, 400);
+                    return () => clearInterval(interval);
+                }
+            }, [currentStep, step.type]);
+
+            useEffect(() => {
+                if (step.type === 'analyzing' && analysisProgress >= 100) {
+                    const timer = setTimeout(() => { setDirection(1); setCurrentStep(prev => prev + 1); }, 500);
+                    return () => clearTimeout(timer);
+                }
+            }, [analysisProgress, step.type]);
+
+            const getSliderValue = (id) => sliderValues[id] !== undefined ? sliderValues[id] : Math.floor((step.max - step.min) / 2 + step.min);
+
+            const canContinue = () => {
+                if (['select', 'grid_select', 'select_with_warning'].includes(step.type)) return !!answers[step.id];
+                if (['grid_checkbox', 'list_checkbox'].includes(step.type)) return answers[step.id]?.length > 0;
+                if (step.type === 'tags') return tags.length > 0;
+                if (step.type === 'select_date') return !!answers[step.id] && (answers[step.id] !== 'sd2' || !!dateValue);
+                if (step.type === 'account') return emailValue.includes('@');
+                if (step.type === 'analyzing') return analysisProgress >= 100;
+                return true;
+            };
+
+            const handleNext = () => {
+                if (!canContinue()) return;
+                const newAnswers = { ...answers };
+                if (step.type === 'tags') newAnswers[step.id] = tags;
+                else if (step.type === 'slider') newAnswers[step.id] = getSliderValue(step.id);
+                else if (step.type === 'account') newAnswers.email = emailValue;
+                setAnswers(newAnswers);
+                setDirection(1);
+                if (currentStep < STEPS.length - 1) setCurrentStep(prev => prev + 1);
+                else setIsCompleted(true);
+            };
+
+            const handleBack = () => { if (currentStep > 0) { setDirection(-1); setCurrentStep(prev => prev - 1); } };
+            const handleOptionClick = (optionId) => setAnswers(prev => ({ ...prev, [step.id]: optionId }));
+            const handleCheckboxClick = (optionId, selectAllId) => {
+                const selections = answers[step.id] || [];
+                if (optionId === selectAllId) {
+                    setAnswers(prev => ({ ...prev, [step.id]: selections.includes(selectAllId) ? [] : (step.id === 'ethnicity' ? [selectAllId] : step.options.map(o => o.id)) }));
+                } else {
+                    const next = selections.includes(optionId) ? selections.filter(id => id !== optionId && id !== selectAllId) : [...selections.filter(id => id !== selectAllId), optionId];
+                    setAnswers(prev => ({ ...prev, [step.id]: next }));
+                }
+            };
+
+            const addTag = (tag) => { if (tag.trim() && !tags.includes(tag.trim())) setTags([...tags, tag.trim()]); setTagInput(""); };
+            const removeTag = (tagToRemove) => setTags(tags.filter(tag => tag !== tagToRemove));
+            const handleTagKeyDown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(tagInput); } };
+
+            const variants = {
+                enter: (d) => ({ x: d > 0 ? 40 : -40, opacity: 0 }),
+                center: { x: 0, opacity: 1, transition: { type: "spring", stiffness: 350, damping: 35 } },
+                exit: (d) => ({ x: d < 0 ? 40 : -40, opacity: 0, transition: { duration: 0.2 } })
+            };
+
+            if (isCompleted) return (
+                <div class="flex-grow flex items-center justify-center p-6 h-full">
+                    <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} class="premium-card p-12 text-center max-w-md w-full">
+                        <Logo />
+                        <h2 class="text-2xl font-bold mb-4">Profil configuré !</h2>
+                        <button onClick={() => window.location.href='index.html'} class="w-full py-4 bg-primary text-white rounded-2xl font-bold shadow-lg hover:bg-primaryHover transition-all">Accéder au Dashboard</button>
+                    </motion.div>
+                </div>
+            );
+
+            return (
+                <div class="h-full flex flex-col relative overflow-hidden">
+                    <div class="progress-bar-container"><motion.div class="h-full bg-primary" initial={{ width: 0 }} animate={{ width: `${progress}%` }} transition={{ duration: 0.4 }} /></div>
+
+                    <header class="p-6 flex justify-between items-center z-50">
+                        <div class="w-12">{currentStep > 0 && step.type !== 'analyzing' && (<button onClick={handleBack} class="w-10 h-10 rounded-xl bg-white border border-border flex items-center justify-center text-textMuted hover:text-textMain shadow-sm transition-all"><i class="ph-bold ph-arrow-left"></i></button>)}</div>
+                        <Logo />
+                        <div class="w-12 text-right text-[10px] font-bold text-textMuted leading-tight">{currentStep + 1}<br/>{STEPS.length}</div>
+                    </header>
+
+                    <main class="flex-grow flex flex-col items-center justify-center px-6 pb-32 overflow-y-auto">
+                        <AnimatePresence mode="wait" custom={direction}>
+                            <motion.div key={currentStep} custom={direction} variants={variants} initial="enter" animate="center" exit="exit" class="w-full max-w-2xl mx-auto flex flex-col items-center">
+                                
+                                {(step.type === 'select' || step.type === 'select_with_warning') && (
+                                    <div class="w-full text-center max-w-xl">
+                                        <h1 class="text-3xl font-bold mb-10 text-textMain tracking-tight leading-tight">{step.title}</h1>
+                                        <div class="flex flex-col gap-3">
+                                            {step.options.map((o) => {
+                                                const isS = answers[step.id] === o.id;
+                                                return (
+                                                    <button key={o.id} onClick={() => handleOptionClick(o.id)}
+                                                        class={`option-button flex items-center p-5 rounded-2xl border text-left ${isS ? 'bg-primary/5 border-primary ring-1 ring-primary/20 shadow-sm' : 'bg-white border-border text-textMuted hover:bg-gray-50'}`}
+                                                    >
+                                                        {o.icon && <div class={`w-10 h-10 rounded-xl flex items-center justify-center mr-4 ${isS ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'bg-gray-100 text-gray-400'}`}><i class={`ph-fill ${o.icon} text-xl ${o.iconColor || ''}`}></i></div>}
+                                                        <span class={`font-bold ${isS ? 'text-textMain' : ''}`}>{o.text}</span>
+                                                    </button>
+                                                )
+                                            })}
+                                        </div>
+                                        {step.warning && <div class="mt-6 bg-amber-50 p-4 rounded-2xl text-left flex items-start gap-3 border border-amber-100"><i class="ph-fill ph-info text-amber-500 mt-1"></i><p class="text-xs font-medium text-amber-800">{step.warning}</p></div>}
+                                    </div>
+                                )}
+
+                                {step.type === 'tags' && (
+                                    <div class="w-full text-center max-w-2xl">
+                                        <h1 class="text-3xl font-bold mb-10 text-textMain tracking-tight leading-tight">{step.title}</h1>
+                                        <div class="bg-white border border-border focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/5 rounded-2xl p-6 mb-8 flex flex-col min-h-[160px] text-left transition-all shadow-sm">
+                                            <input type="text" autoFocus placeholder={step.placeholder} value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={handleTagKeyDown} class="w-full bg-transparent border-none outline-none text-textMain placeholder-gray-400 text-lg mb-4 font-medium" />
+                                            <div class="flex flex-wrap gap-2">
+                                                <AnimatePresence>
+                                                    {tags.map(t => (
+                                                        <motion.span key={t} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} class="flex items-center gap-2 bg-primary text-white px-3 py-1.5 rounded-lg text-sm font-bold shadow-md shadow-primary/20">
+                                                            {t} <button onClick={() => removeTag(t)} class="hover:scale-110 transition-transform"><i class="ph-bold ph-x text-[10px]"></i></button>
+                                                        </motion.span>
+                                                    ))}
+                                                </AnimatePresence>
+                                            </div>
+                                        </div>
+                                        <div class="text-left mb-8"><p class="text-[10px] font-bold text-gray-400 uppercase mb-3 tracking-widest">Saisies recommandées :</p><div class="flex flex-wrap gap-2">{step.popular.map(r => (<button key={r} onClick={() => addTag(r)} class="px-4 py-2 rounded-xl border border-border text-textMuted hover:border-primary hover:text-primary font-bold text-xs transition-all shadow-sm bg-white">+ {r}</button>))}</div></div>
+                                        <div class="flex items-start gap-4 bg-primary/5 p-5 rounded-2xl text-left border border-primary/10"><i class="ph-fill ph-sparkle text-primary text-xl"></i><p class="text-xs text-textMuted font-medium leading-relaxed">Saisissez vos intitulés un par un pour une précision maximale de l'agent IA.</p></div>
+                                    </div>
+                                )}
+
+                                {step.type === 'slider' && (
+                                    <div class="w-full text-center max-w-xl">
+                                        <h1 class="text-3xl font-bold mb-16 text-textMain tracking-tight leading-tight">{step.title}</h1>
+                                        <div class="premium-card p-12 relative border-none">
+                                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-textMain text-white px-6 py-2.5 rounded-2xl text-base font-bold shadow-2xl">
+                                                {getSliderValue(step.id).toLocaleString('fr-FR')} {step.unit}
+                                            </div>
+                                            <input type="range" min={step.min} max={step.max} step={step.step || 1} value={getSliderValue(step.id)} onChange={(e) => setSliderValues({...sliderValues, [step.id]: parseInt(e.target.value)})} class="w-full" style={{background: `linear-gradient(to right, #6366f1 0%, #6366f1 ${(getSliderValue(step.id) - step.min) / (step.max - step.min) * 100}%, #f1f5f9 ${(getSliderValue(step.id) - step.min) / (step.max - step.min) * 100}%)`}} />
+                                            <div class="flex justify-between mt-8 text-[10px] font-bold text-gray-400 uppercase tracking-widest"><span>MIN: {step.min}</span><span>MAX: {step.max}{step.suffix}</span></div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {step.type === 'efficiency_profile' && (
+                                    <div class="w-full text-center max-w-2xl">
+                                        <h1 class="text-3xl font-bold mb-10 text-textMain tracking-tight leading-tight">{step.title}</h1>
+                                        <div class="premium-card p-8 text-left border-none">
+                                            <div class="flex justify-between items-center mb-10"><h3 class="font-bold text-gray-400 text-xs uppercase tracking-widest">Analyse Score</h3><div class="flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div><span class="text-emerald-600 font-bold text-[10px] uppercase">Optimisé</span></div></div>
+                                            <div class="relative w-full h-3 efficiency-gradient rounded-full mb-16">
+                                                <div class="absolute -top-10 left-[80%] -translate-x-1/2 bg-emerald-500 text-white text-[9px] font-bold px-3 py-1.5 rounded-lg shadow-lg shadow-emerald-500/20">PREMIUM MATCH</div>
+                                                <div class="absolute top-1/2 left-[80%] -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-white rounded-full border-4 border-primary shadow-2xl"></div>
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-3">
+                                                {[ {l:"Profil", v:"Fort", i:"🏆"}, {l:"Cible", v:"Précise", i:"🎯"}, {l:"Marché", v:"Actif", i:"📈"}, {l:"Auto", v:"Prêt", i:"✨"} ].map(c => (
+                                                    <div class="bg-gray-50 p-4 rounded-2xl flex items-center gap-3">
+                                                        <div class="text-xl bg-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">{c.i}</div>
+                                                        <div><div class="text-[9px] font-bold text-gray-400 uppercase mb-0.5">{c.l}</div><div class="font-bold text-xs text-textMain">{c.v}</div></div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {step.type === 'info' && (
+                                    <div class="w-full text-center max-w-xl">
+                                        <div class="w-20 h-20 bg-white shadow-premium rounded-[24px] flex items-center justify-center text-4xl mx-auto mb-8 border border-border">{step.icon}</div>
+                                        <h2 class="text-3xl font-bold mb-4 text-textMain tracking-tight leading-tight">{step.title}</h2>
+                                        <p class="text-textMuted text-lg font-medium leading-relaxed">{step.subtitle}</p>
+                                    </div>
+                                )}
+
+                                {step.type === 'roadmap' && (
+                                    <div class="w-full text-center max-w-2xl">
+                                        <h1 class="text-3xl font-bold mb-10 text-textMain tracking-tight leading-tight">{step.title}</h1>
+                                        <div class="premium-card p-10 h-[280px] flex items-end justify-center gap-6 md:gap-12 relative border-none">
+                                            {[ {h:'30%', c:'bg-red-400', l:'MAI 12'}, {h:'50%', c:'bg-amber-400', l:'MAI 19', t:'Entretien'}, {h:'70%', c:'bg-lime-400', l:'MAI 26'}, {h:'90%', c:'bg-emerald-400', l:'JUIN 02', t:'Offre'} ].map(b => (
+                                                <div class="relative flex flex-col items-center justify-end h-full z-10 w-14">
+                                                    {b.t && <div class="absolute -top-10 bg-textMain text-white text-[9px] font-bold py-1.5 px-3 rounded-lg shadow-lg whitespace-nowrap uppercase tracking-tighter">{b.t}</div>}
+                                                    <motion.div initial={{ height: 0 }} animate={{ height: b.h }} transition={{ duration: 1.2, ease: "circOut" }} class={`w-full ${b.c} rounded-t-xl shadow-sm`} />
+                                                    <div class="mt-4 text-[9px] font-bold text-gray-400 uppercase whitespace-nowrap">{b.l}</div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {step.type === 'analyzing' && (
+                                    <div class="w-full text-center max-w-xl">
+                                        <div class="relative mb-12 flex justify-center">
+                                            <svg viewBox="0 0 36 36" class="circular-chart"><path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /><path class="circle stroke-primary" stroke-dasharray={`${analysisProgress}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" /></svg>
+                                            <div class="absolute inset-0 flex items-center justify-center text-2xl font-bold text-textMain">{analysisProgress}%</div>
+                                        </div>
+                                        <h1 class="text-3xl font-bold mb-4 text-textMain tracking-tight">Configuration de votre agent IA</h1>
+                                        <p class="text-textMuted font-medium mb-12">Identification des meilleures correspondances sur le marché...</p>
+                                        <div class="flex gap-4 text-left">
+                                            {[ {n:"A.J", t:"Fini la perte de temps !"}, {n:"M.D", t:"3 offres en 2 semaines."} ].map(v => (
+                                                <div class="bg-white p-5 rounded-2xl shadow-premium flex-1 border border-border/50">
+                                                    <div class="flex items-center gap-3 mb-3"><div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-[10px]">{v.n}</div><div class="flex text-amber-400 text-[8px]"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></div></div>
+                                                    <p class="text-[11px] text-textMuted leading-tight font-medium">"{v.t}"</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {step.type === 'account' && (
+                                    <div class="w-full text-center max-w-sm">
+                                        <h1 class="text-3xl font-bold mb-10 text-textMain tracking-tight">{step.title}</h1>
+                                        <div class="flex flex-col gap-4">
+                                            <button class="w-full flex items-center justify-center gap-3 bg-white border border-border py-4 rounded-2xl font-bold hover:bg-gray-50 transition-all shadow-sm"><img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="G" class="w-5 h-5" />Continuer avec Google</button>
+                                            <div class="flex items-center gap-4 my-2"><div class="flex-grow h-px bg-gray-100"></div><span class="text-[10px] text-gray-400 font-bold uppercase">ou</span><div class="flex-grow h-px bg-gray-100"></div></div>
+                                            <input type="email" placeholder="votre@email.com" value={emailValue} onChange={(e) => setEmailValue(e.target.value)} class="w-full bg-white border border-border rounded-2xl p-4 text-textMain font-medium input-glow shadow-sm" />
+                                            <div class="bg-primary/5 p-4 rounded-2xl text-left flex items-center gap-3 border border-primary/10"><i class="ph-fill ph-sparkle text-primary text-lg"></i><p class="text-[11px] text-textMuted font-bold">L'adresse de réception de vos futurs entretiens.</p></div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {step.type === 'success_path' && (
+                                    <div class="w-full text-center max-w-2xl">
+                                        <h1 class="text-3xl font-bold mb-4 text-textMain tracking-tight">Félicitations ! 🚀</h1>
+                                        <p class="text-lg text-textMuted font-medium mb-12">Votre agent IA SKOR est prêt à travailler</p>
+                                        <div class="relative w-full h-[260px] premium-card border-none bg-white p-8 overflow-visible">
+                                            <svg class="absolute inset-0 w-full h-full p-8 overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 100"><motion.path initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 2.5, ease: "easeInOut" }} d="M 0 100 C 30 100, 40 40, 60 40 S 80 40, 100 0" fill="none" stroke="#6366f1" strokeWidth="5" strokeLinecap="round" /></svg>
+                                            <div class="absolute left-[0%] bottom-[5%] flex flex-col items-center"><div class="w-4 h-4 bg-white border-4 border-primary rounded-full shadow-lg"></div><div class="text-[9px] font-bold text-gray-400 mt-2 uppercase tracking-tighter">Maintenant</div></div>
+                                            <div class="absolute left-[60%] top-[40%] flex flex-col items-center -translate-y-1/2"><div class="bg-textMain text-white text-[9px] font-bold py-1.5 px-3 rounded-lg shadow-lg mb-2 uppercase tracking-tighter">Entretiens</div><div class="w-3 h-3 bg-primary rounded-full shadow-lg shadow-primary/30"></div></div>
+                                            <div class="absolute right-[0%] top-[0%] flex flex-col items-center"><div class="bg-emerald-500 text-white text-[9px] font-bold py-1.5 px-3 rounded-lg shadow-lg mb-2 uppercase tracking-tighter shadow-emerald-500/20">Premier Job</div><div class="w-5 h-5 bg-white border-4 border-emerald-500 rounded-full shadow-lg"></div></div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {step.type === 'grid_select' && (
+                                    <div class="w-full text-center max-w-xl">
+                                        <h1 class="text-3xl font-bold mb-10 text-textMain tracking-tight leading-tight">{step.title}</h1>
+                                        <div class="grid grid-cols-2 gap-3">
+                                            {step.options.map((o) => {
+                                                const isS = answers[step.id] === o.id;
+                                                return (<button key={o.id} onClick={() => handleOptionClick(o.id)} class={`option-button flex items-center justify-center p-5 rounded-2xl border font-bold text-sm ${isS ? 'bg-primary/5 border-primary text-textMain ring-1 ring-primary/20' : 'bg-white border-border text-textMuted hover:bg-gray-50'}`}>{o.text}</button>)
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {step.type === 'grid_checkbox' && (
+                                    <div class="w-full text-center max-w-2xl">
+                                        <h1 class="text-3xl font-bold mb-10 text-textMain tracking-tight leading-tight">{step.title}</h1>
+                                        <div class="grid grid-cols-2 gap-3">
+                                            {step.options.map((o) => {
+                                                const isS = (answers[step.id] || []).includes(o.id);
+                                                return (<button key={o.id} onClick={() => handleCheckboxClick(o.id, step.options[step.options.length-1].id)} class={`option-button flex items-center p-5 rounded-2xl border font-bold text-sm text-left ${isS ? 'bg-primary/5 border-primary text-textMain ring-1 ring-primary/20' : 'bg-white border-border text-textMuted hover:bg-gray-50'}`}><div class={`w-5 h-5 rounded-lg flex items-center justify-center mr-4 border ${isS ? 'bg-primary border-primary text-white shadow-md shadow-primary/20' : 'border-gray-200 bg-gray-50'}`}>{isS && <i class="ph-bold ph-check text-[10px]"></i>}</div>{o.text}</button>)
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {step.type === 'list_checkbox' && (
+                                    <div class="w-full text-center max-w-xl">
+                                        <h1 class="text-3xl font-bold mb-10 text-textMain tracking-tight leading-tight">{step.title}</h1>
+                                        <div class="flex flex-col gap-3">
+                                            {step.options.map((o) => {
+                                                const isS = (answers[step.id] || []).includes(o.id);
+                                                return (<button key={o.id} onClick={() => handleCheckboxClick(o.id, step.options[step.options.length-1].id)} class={`option-button flex items-center p-5 rounded-2xl border font-bold text-sm text-left ${isS ? 'bg-primary/5 border-primary text-textMain ring-1 ring-primary/20' : 'bg-white border-border text-textMuted hover:bg-gray-50'}`}><div class={`w-5 h-5 rounded-lg flex items-center justify-center mr-4 border ${isS ? 'bg-primary border-primary text-white shadow-md shadow-primary/20' : 'border-gray-200 bg-gray-50'}`}>{isS && <i class="ph-bold ph-check text-[10px]"></i>}</div>{o.text}</button>)
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {step.type === 'select_date' && (
+                                    <div class="w-full text-center max-w-xl">
+                                        <h1 class="text-3xl font-bold mb-10 text-textMain tracking-tight leading-tight">{step.title}</h1>
+                                        <div class="flex flex-col gap-3">
+                                            {step.options.map((o) => {
+                                                const isS = answers[step.id] === o.id;
+                                                return (
+                                                    <div key={o.id} class="flex flex-col gap-2">
+                                                        <button onClick={() => handleOptionClick(o.id)} class={`option-button flex items-center p-5 rounded-2xl border font-bold text-sm text-left ${isS ? 'bg-primary/5 border-primary text-textMain ring-1 ring-primary/20' : 'bg-white border-border text-textMuted hover:bg-gray-50'}`}><div class={`w-5 h-5 rounded-full flex items-center justify-center mr-4 border ${isS ? 'border-primary' : 'border-gray-200'}`}>{isS && <div class="w-2.5 h-2.5 bg-primary rounded-full"></div>}</div>{o.text}</button>
+                                                        {isS && o.id === 'sd2' && <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} class="mt-1"><input type="date" value={dateValue} onChange={(e) => setDateValue(e.target.value)} class="w-full bg-white border border-border rounded-2xl p-4 text-sm font-bold text-textMain input-glow shadow-sm" /></motion.div>}
+                                                    </div>
+                                                )
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
+                            </motion.div>
+                        </AnimatePresence>
+                    </main>
+
+                    <footer class="fixed bottom-0 left-0 w-full p-6 bg-white/60 backdrop-blur-xl z-50 flex justify-center border-t border-border/50">
+                        <div class="w-full max-w-xl">
+                            {step.type !== 'analyzing' && (
+                                <button onClick={handleNext} disabled={!canContinue()}
+                                    class={`w-full py-4 rounded-2xl font-bold transition-all text-lg shadow-xl shadow-primary/10 ${canContinue() ? 'bg-primary text-white hover:bg-primaryHover active:scale-[0.98]' : 'bg-gray-100 text-gray-400 cursor-not-allowed shadow-none'}`}
+                                >
+                                    Continuer
+                                </button>
+                            )}
+                        </div>
+                    </footer>
+
+                    {/* Floating Report Button */}
+                    <button onClick={() => { setShowReportModal(true); setReportStep(1); }} class="report-button">
+                        <i class="ph-bold ph-warning-circle text-lg"></i>
+                        <span>Signaler un problème</span>
+                    </button>
+
+                    {/* Report Modal Overlay */}
+                    <AnimatePresence>
+                        {showReportModal && (
+                            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+                                <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }} class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden relative">
+                                    <button onClick={() => setShowReportModal(false)} class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition-colors">
+                                        <i class="ph-bold ph-x text-xl"></i>
+                                    </button>
+
+                                    <div class="p-8 pt-12">
+                                        <div class="flex justify-center mb-8">
+                                            <img src="assets/images/logo.png" alt="SKOR" class="h-8 w-auto" />
+                                        </div>
+
+                                        {reportStep === 1 && (
+                                            <div>
+                                                <h3 class="text-xl font-bold text-center mb-8">Quels problèmes avez-vous rencontrés ? *</h3>
+                                                <div class="flex flex-col gap-3 mb-8">
+                                                    {["Navigation confuse", "Problèmes de connexion", "Erreurs techniques ou bugs", "Autre"].map(opt => (
+                                                        <button key={opt} onClick={() => setReportIssue(opt)} class={`w-full p-4 rounded-xl border text-left font-bold transition-all ${reportIssue === opt ? 'border-primary bg-primary/5 text-primary' : 'border-gray-100 bg-gray-50 text-gray-500 hover:border-gray-200'}`}>
+                                                            {opt}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                                <button disabled={!reportIssue} onClick={() => setReportStep(2)} class="w-full py-4 bg-primary text-white rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20">OK</button>
+                                            </div>
+                                        )}
+
+                                        {reportStep === 2 && (
+                                            <div>
+                                                <h3 class="text-xl font-bold text-center mb-8">Veuillez partager des détails supplémentaires... *</h3>
+                                                <textarea autoFocus placeholder="Tapez votre réponse ici..." class="w-full h-32 bg-gray-50 border border-gray-100 rounded-xl p-4 text-textMain outline-none focus:border-primary transition-all mb-4 font-medium resize-none"></textarea>
+                                                <div class="text-[10px] text-gray-400 font-bold mb-8 uppercase tracking-widest">Shift + Entrée pour un saut de ligne</div>
+                                                <button onClick={() => setReportStep(3)} class="w-full py-4 bg-primary text-white rounded-xl font-bold shadow-lg shadow-primary/20">Envoyer</button>
+                                            </div>
+                                        )}
+
+                                        {reportStep === 3 && (
+                                            <div class="text-center py-8">
+                                                <div class="w-16 h-16 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                                                    <i class="ph-fill ph-check-circle text-3xl"></i>
+                                                </div>
+                                                <h3 class="text-2xl font-bold mb-4">Merci pour votre retour !</h3>
+                                                <p class="text-textMuted font-medium mb-8">Nous apprécions votre temps et utiliserons vos commentaires pour améliorer votre expérience.</p>
+                                                <button onClick={() => setShowReportModal(false)} class="w-full py-4 bg-gray-100 text-textMain rounded-xl font-bold hover:bg-gray-200 transition-all">Fermer</button>
+                                            </div>
+                                        )}
+                                    </div>
+                                </motion.div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

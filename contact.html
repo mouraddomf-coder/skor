@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contactez-nous | SKOR</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        accent: '#0084f5',
+                        surface: '#ffffff',
+                        background: '#ffffff',
+                        textMain: '#000000',
+                        textMuted: '#666666',
+                        border: '#eeeeee'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: -0.02em;
+        }
+
+        .minimal-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1.5px solid #eeeeee;
+            padding: 12px 0;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .minimal-input:focus {
+            border-bottom-color: #000000;
+        }
+        .minimal-input::placeholder {
+            color: #cccccc;
+            font-weight: 400;
+        }
+
+        .label-style {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #999999;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .btn-minimal {
+            background: #000000;
+            color: #ffffff;
+            padding: 16px 40px;
+            border-radius: 100px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-minimal:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            background: #222222;
+        }
+
+        .contact-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: #0084f5;
+            background: rgba(0, 132, 245, 0.08);
+            padding: 4px 12px;
+            border-radius: 100px;
+            display: inline-block;
+            margin-bottom: 24px;
+        }
+
+        .form-container {
+            border-left: 1px solid #eeeeee;
+            padding-left: 80px;
+        }
+
+        @media (max-width: 1024px) {
+            .form-container {
+                border-left: none;
+                padding-left: 0;
+                margin-top: 60px;
+            }
+        }
+
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Report Button & Modal */
+        .report-button {
+            position: fixed;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #0084f5;
+            color: white;
+            padding: 20px 12px;
+            border-radius: 20px 0 0 20px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: -5px 0 25px rgba(0, 132, 245, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+        }
+        .report-button:hover {
+            padding-right: 20px;
+            background: #0072d3;
+        }
+        .report-button span {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+            white-space: nowrap;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-card {
+            background: white;
+            border-radius: 2rem;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: modal-enter 0.3s ease-out;
+            color: #000;
+        }
+        @keyframes modal-enter {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .report-option {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #f3f4f6;
+            background: #f9fafb;
+            text-align: left;
+            font-weight: 700;
+            color: #6b7280;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        .report-option.selected {
+            border-color: #0084f5;
+            background: rgba(0, 132, 245, 0.05);
+            color: #000;
+        }
+    </style>
+</head>
+<body class="selection:bg-accent/10 selection:text-accent">
+
+    <!-- Navigation -->
+    <nav class="w-full fixed top-0 left-0 z-50 px-8 py-8 flex justify-between items-center mix-blend-difference invert">
+        <a href="index.html" class="flex items-center gap-2">
+            <img src="assets/images/logo.png" alt="SKOR" class="h-6 w-auto">
+        </a>
+        <div class="flex items-center gap-12">
+            <a href="contact.html" class="text-xs font-bold uppercase tracking-widest border-b-2 border-black pb-1">Contact</a>
+        </div>
+    </nav>
+
+    <main class="min-h-screen flex flex-col items-center justify-center px-8 md:px-24 py-32">
+        <div class="max-w-[1200px] w-full grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            
+            <!-- Left Header Area -->
+            <div class="flex flex-col justify-center">
+                <span class="contact-tag">Disponible 24/7</span>
+                <h1 class="text-7xl md:text-8xl font-bold mb-10 tracking-tighter leading-[0.9]">Dites-nous<br/><span class="text-accent">bonjour.</span></h1>
+                <p class="text-xl text-textMuted max-w-md leading-relaxed mb-16">
+                    Nous croyons en une communication humaine et directe. Que vous ayez une question technique ou une suggestion, nous sommes à votre écoute.
+                </p>
+
+                <div class="space-y-12">
+                    <div>
+                        <span class="label-style">Écrivez-nous</span>
+                        <a href="mailto:hello@skor.ai" class="text-2xl font-semibold hover:text-accent transition-colors">hello@skor.ai</a>
+                    </div>
+                    <div>
+                        <span class="label-style">Appelez-nous</span>
+                        <a href="tel:+212707071415" class="text-2xl font-semibold hover:text-accent transition-colors">+212 707 071 415</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Area -->
+            <div class="form-container flex flex-col justify-center relative">
+                <div class="absolute -right-20 top-0 w-40 h-40 bg-accent/5 rounded-full blur-3xl floating-element"></div>
+                
+                <form class="space-y-12 relative z-10">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <div class="space-y-2">
+                            <label class="label-style">Nom Complet</label>
+                            <input type="text" placeholder="Jean Dupont" class="minimal-input">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="label-style">Email</label>
+                            <input type="email" placeholder="jean@exemple.com" class="minimal-input">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="label-style">Sujet de votre message</label>
+                        <select class="minimal-input appearance-none bg-no-repeat bg-right bg-[length:12px]" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23cccccc%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E');">
+                            <option value="" disabled selected>Choisir une option</option>
+                            <option>Support Technique</option>
+                            <option>Question Facturation</option>
+                            <option>Suggestion d'amélioration</option>
+                            <option>Autre demande</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="label-style">Votre Message</label>
+                        <textarea placeholder="Comment pouvons-nous vous aider ?" class="minimal-input h-32 resize-none"></textarea>
+                    </div>
+
+                    <div class="pt-4">
+                        <button type="submit" class="btn-minimal group">
+                            Envoyer le message
+                            <i class="ph-bold ph-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="px-8 md:px-24 py-12 border-t border-border flex flex-col md:flex-row justify-between items-center gap-8">
+        <div class="flex items-center gap-4">
+            <img src="assets/images/logo.png" alt="SKOR" class="h-5 w-auto">
+            <span class="text-xs font-medium text-gray-400">© 2026 SKOR Intelligence. Tous droits réservés.</span>
+        </div>
+        <div class="flex items-center gap-8 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+            <a href="#" class="hover:text-black transition-colors">Twitter</a>
+            <a href="#" class="hover:text-black transition-colors">LinkedIn</a>
+            <a href="#" class="hover:text-black transition-colors">Instagram</a>
+        </div>
+    </footer>
+
+    <!-- Report Problem Components -->
+    <button class="report-button" id="reportBtn">
+        <i class="ph-bold ph-warning-circle text-lg"></i>
+        <span>Signaler un problème</span>
+    </button>
+
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-card">
+            <button class="absolute top-6 right-6 text-gray-400 hover:text-gray-600" id="closeReport">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+            
+            <div id="step1">
+                <div class="flex justify-center mb-8">
+                    <img src="assets/images/logo.png" alt="SKOR" class="h-8 w-auto">
+                </div>
+                <h3 class="text-xl font-bold text-center mb-8">Quels problèmes avez-vous rencontrés ? *</h3>
+                <div class="mb-8">
+                    <button class="report-option" onclick="selectIssue(this, 'Navigation confuse')">Navigation confuse</button>
+                    <button class="report-option" onclick="selectIssue(this, 'Problèmes de connexion')">Problèmes de connexion</button>
+                    <button class="report-option" onclick="selectIssue(this, 'Erreurs techniques ou bugs')">Erreurs techniques ou bugs</button>
+                    <button class="report-option" onclick="selectIssue(this, 'Autre')">Autre</button>
+                </div>
+                <button class="w-full py-4 bg-[#0084f5] text-white rounded-xl font-bold opacity-50 cursor-not-allowed" id="nextStep" disabled>OK</button>
+            </div>
+
+            <div id="step2" class="hidden">
+                <div class="flex justify-center mb-8">
+                    <img src="assets/images/logo.png" alt="SKOR" class="h-8 w-auto">
+                </div>
+                <h3 class="text-xl font-bold text-center mb-8">Veuillez partager des détails supplémentaires... *</h3>
+                <textarea placeholder="Tapez votre réponse ici..." class="w-full h-32 bg-gray-50 border border-gray-100 rounded-xl p-4 text-gray-900 outline-none focus:border-[#0084f5] mb-4 font-medium resize-none"></textarea>
+                <div class="text-[10px] text-gray-400 font-bold mb-8 uppercase tracking-widest">Shift + Entrée pour un saut de ligne</div>
+                <button class="w-full py-4 bg-[#0084f5] text-white rounded-xl font-bold" onclick="showStep(3)">Envoyer</button>
+            </div>
+
+            <div id="step3" class="hidden">
+                <div class="text-center py-8">
+                    <div class="w-16 h-16 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="ph-fill ph-check-circle text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Merci pour votre retour !</h3>
+                    <p class="text-gray-500 font-medium mb-8 text-sm">Nous apprécions votre temps et utiliserons vos commentaires pour améliorer votre expérience.</p>
+                    <button class="w-full py-4 bg-gray-100 text-gray-800 rounded-xl font-bold hover:bg-gray-200" onclick="closeModal()">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('reportModal');
+        const reportBtn = document.getElementById('reportBtn');
+        const closeBtn = document.getElementById('closeReport');
+        const nextBtn = document.getElementById('nextStep');
+        let selectedIssueStr = "";
+
+        reportBtn.onclick = () => {
+            modal.classList.add('active');
+            showStep(1);
+        };
+
+        closeBtn.onclick = closeModal;
+        modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        function showStep(n) {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step' + n).classList.remove('hidden');
+        }
+
+        function selectIssue(btn, val) {
+            document.querySelectorAll('.report-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedIssueStr = val;
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        nextBtn.onclick = () => showStep(2);
+    </script>
+</body>
+</html>

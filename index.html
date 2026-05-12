@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKOR | Décrochez votre job idéal avec l'IA</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- React & Framer Motion -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0084f5', // Blue
+                        primaryLight: '#e5f3ff', // Light Blue
+                        textMain: '#111827',
+                        textMuted: '#6b7280',
+                    },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #111827;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Hero gradients & shadows */
+        .hero-left-bg {
+            background: linear-gradient(145deg, #ffffff 0%, #e5f3ff 100%);
+        }
+
+        .soft-shadow {
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+        }
+
+        /* Floating animations */
+        @keyframes float-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float-subtle {
+            animation: float-subtle 4s ease-in-out infinite;
+        }
+
+        @keyframes float-tilt {
+            0%, 100% { transform: translateY(0) rotate(12deg); }
+            50% { transform: translateY(-8px) rotate(12deg); }
+        }
+        .animate-float-tilt {
+            animation: float-tilt 3s ease-in-out infinite;
+        }
+
+        /* Marquee */
+        .logos-wrapper {
+            display: flex;
+            overflow: hidden;
+            white-space: nowrap;
+            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        }
+
+        .logos-track {
+            animation: scroll-marquee 25s linear infinite;
+            width: max-content;
+        }
+
+        @keyframes scroll-marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* FAQ Accordion */
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+        }
+        .faq-item.active .faq-content {
+            max-height: 200px;
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+        
+        /* Custom radio button styling */
+        input[type="radio"] {
+            accent-color: #10b981;
+        }
+        input[type="radio"].radio-no {
+            accent-color: #ef4444;
+        }
+
+        /* Report Button & Modal */
+        .report-button {
+            position: fixed;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #0084f5;
+            color: white;
+            padding: 20px 12px;
+            border-radius: 20px 0 0 20px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: -5px 0 25px rgba(0, 132, 245, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+        }
+        .report-button:hover {
+            padding-right: 20px;
+            background: #0072d3;
+        }
+        .report-button span {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+            white-space: nowrap;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-card {
+            background: white;
+            border-radius: 2rem;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: modal-enter 0.3s ease-out;
+        }
+        @keyframes modal-enter {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .report-option {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #f3f4f6;
+            background: #f9fafb;
+            text-align: left;
+            font-weight: 700;
+            color: #6b7280;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        .report-option.selected {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.05);
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="selection:bg-primary/20 selection:text-primary">
+
+    <!-- Navigation -->
+    <nav class="w-full bg-white z-50 sticky top-0 border-b border-gray-100">
+        <div class="max-w-[1200px] mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-8">
+                <a href="#" class="flex items-center gap-2">
+                    <img src="assets/images/logo.png" alt="SKOR Logo" class="h-8 w-auto">
+                </a>
+                <a href="contact.html" class="hidden md:block text-sm font-medium text-textMuted hover:text-textMain transition-colors">Contactez-nous</a>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <a href="#" class="text-sm font-medium text-primary hover:text-blue-700 transition-colors">Connexion</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-[1200px] mx-auto px-6">
+        
+        <!-- Hero Section -->
+        <section class="mt-8 mb-24 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 lg:min-h-[750px] xl:min-h-[800px]">
+            <!-- Left Card -->
+            <div class="hero-left-bg rounded-[2.5rem] p-8 md:p-12 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                <!-- Top Pill -->
+                <div class="inline-flex items-center gap-3 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm mb-6 border border-white">
+                    <div class="flex items-center gap-2">
+                        <div class="flex -space-x-2">
+                            <img src="https://i.pravatar.cc/100?img=1" class="w-6 h-6 rounded-full border-2 border-white" alt="Avatar">
+                            <img src="https://i.pravatar.cc/100?img=2" class="w-6 h-6 rounded-full border-2 border-white" alt="Avatar">
+                            <img src="https://i.pravatar.cc/100?img=3" class="w-6 h-6 rounded-full border-2 border-white" alt="Avatar">
+                        </div>
+                        <div class="flex text-yellow-400 text-[10px]">
+                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-bold text-gray-700">Recommandé par 75 000+ candidats</span>
+                </div>
+
+                <!-- Title -->
+                <h1 class="text-4xl md:text-5xl lg:text-[3.5rem] font-medium leading-[1.15] mb-4 tracking-tight text-gray-900">
+                    Décrochez votre <span class="text-primary">job idéal</span><br />
+                    plus vite avec l'IA <span class="inline-flex items-center justify-center w-12 h-12 bg-white rounded-2xl shadow-sm rotate-12 ml-2 align-middle border border-gray-50 animate-float-tilt cursor-pointer"><i class="ph-fill ph-sparkle text-primary text-2xl"></i></span>
+                </h1>
+                
+                <p class="text-gray-500 mb-10 text-lg font-medium">Parlez-nous un peu de vous pour commencer</p>
+
+                <!-- Interactive Box -->
+                <div class="w-full max-w-[420px] mb-10 relative z-10">
+                    <h3 class="text-2xl font-medium mb-6 text-gray-900 tracking-tight">Vivez-vous au Maroc ?</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <label onclick="window.location.href='onboarding.html'" class="flex items-center gap-3 p-4 bg-white border border-gray-100 rounded-xl cursor-pointer hover:shadow-md hover:border-primary/30 hover:bg-blue-50/50 transition-all shadow-sm">
+                            <div class="w-6 h-6 rounded-full bg-green-50 flex items-center justify-center shrink-0">
+                                <i class="ph-bold ph-check text-green-500 text-xs"></i>
+                            </div>
+                            <span class="text-sm font-bold text-gray-900">Oui</span>
+                        </label>
+                        <label onclick="window.location.href='onboarding.html'" class="flex items-center gap-3 p-4 bg-white border border-gray-100 rounded-xl cursor-pointer hover:shadow-md hover:border-primary/30 hover:bg-blue-50/50 transition-all shadow-sm">
+                            <div class="w-6 h-6 rounded-full bg-red-50 flex items-center justify-center shrink-0">
+                                <i class="ph-bold ph-x text-red-500 text-xs"></i>
+                            </div>
+                            <span class="text-sm font-bold text-gray-900">Non</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Logos Bottom -->
+                <div class="mt-8 w-full overflow-hidden">
+                    <p class="text-[13px] text-gray-500 font-medium mb-4 text-center">Démarrez votre carrière dans les meilleures entreprises :</p>
+                    <div class="logos-wrapper opacity-60 grayscale mb-6">
+                        <div class="logos-track flex items-center gap-12 pr-12">
+                            <!-- Set 1 -->
+                            <span class="font-bold text-lg flex items-center shrink-0">PostHog</span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0">ramp <i class="ph-bold ph-arrow-up-right text-xs"></i></span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0"><i class="ph-fill ph-squares-four"></i> replit</span>
+                            <span class="font-bold text-lg flex items-center shrink-0">salesforce</span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0"><i class="ph-fill ph-google-logo"></i> Google</span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0"><i class="ph-fill ph-spotify-logo"></i> Spotify</span>
+                            <span class="font-bold text-lg flex items-center shrink-0 tracking-tighter">NETFLIX</span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0"><i class="ph-fill ph-stripe-logo"></i> Stripe</span>
+                            
+                            <!-- Set 2 (Duplicated for infinite scroll) -->
+                            <span class="font-bold text-lg flex items-center shrink-0">PostHog</span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0">ramp <i class="ph-bold ph-arrow-up-right text-xs"></i></span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0"><i class="ph-fill ph-squares-four"></i> replit</span>
+                            <span class="font-bold text-lg flex items-center shrink-0">salesforce</span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0"><i class="ph-fill ph-google-logo"></i> Google</span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0"><i class="ph-fill ph-spotify-logo"></i> Spotify</span>
+                            <span class="font-bold text-lg flex items-center shrink-0 tracking-tighter">NETFLIX</span>
+                            <span class="font-bold text-lg flex items-center gap-1 shrink-0"><i class="ph-fill ph-stripe-logo"></i> Stripe</span>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-gray-400 text-center">En continuant, vous acceptez nos Conditions d'utilisation, Politique de confidentialité, et Politique des cookies.</p>
+                </div>
+            </div>
+
+            <!-- Right Card (Image Carousel) -->
+            <div class="relative rounded-[2.5rem] overflow-hidden h-full bg-gray-100 hidden lg:block">
+                <div id="hero-image-root" class="w-full h-full">
+                    <img src="assets/images/light_hero.png" alt="SKOR Hero" class="w-full h-full object-cover">
+                </div>
+                
+                <!-- Floating Notification 1 (Netflix) -->
+                <div class="absolute bottom-12 right-24 bg-white rounded-2xl p-4 soft-shadow border border-gray-100 min-w-[240px] z-10 animate-float-subtle" style="animation-delay: 1s;">
+                    <div class="w-10 h-10 bg-white shadow-sm rounded-full flex items-center justify-center shrink-0 mb-3 border border-gray-50">
+                        <span class="text-red-600 font-black text-lg leading-none">N</span>
+                    </div>
+                    <div class="text-sm font-bold text-gray-900">Chef de Projet Lead</div>
+                    <div class="text-[10px] font-bold text-teal-500 mt-1">10 000 dhs - 12 000 dhs</div>
+                </div>
+
+                <!-- Floating Notification 2 (Google) -->
+                <div class="absolute bottom-28 right-4 bg-white rounded-2xl p-4 soft-shadow border border-gray-100 min-w-[260px] z-20 animate-float-subtle">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="w-10 h-10 bg-white shadow-sm rounded-full flex items-center justify-center shrink-0 border border-gray-50">
+                            <span class="text-blue-500 font-bold text-lg leading-none">G</span>
+                        </div>
+                        <span class="bg-green-50 text-green-700 text-[11px] font-bold px-3 py-1 rounded-full border border-green-100">Télétravail</span>
+                    </div>
+                    <div class="text-sm font-bold text-gray-900">Développeur Front-End</div>
+                    <div class="text-[10px] font-bold text-teal-500 mt-1">9 000 dhs - 11 000 dhs</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tired of applying Section -->
+        <section class="py-24 text-center max-w-[1000px] mx-auto px-6">
+            <h2 class="text-3xl md:text-[2.5rem] font-medium mb-4 tracking-tight text-gray-900 leading-tight">
+                Fatigué d'envoyer des candidatures<br/>et de n'avoir aucun retour ?
+            </h2>
+            <p class="text-gray-500 mb-20 text-lg">Laissez l'intelligence artificielle multiplier vos chances par 10.</p>
+
+            <div class="relative flex flex-col md:flex-row justify-center items-center max-w-[900px] mx-auto">
+                
+                <!-- Left Light Block -->
+                <div class="relative bg-[#f4f6fc] rounded-[2rem] p-10 md:p-12 md:pr-24 text-left md:w-[60%] z-10">
+                    <!-- Floating Lightning Icon -->
+                    <div class="absolute -top-6 -left-6 bg-white w-16 h-16 rounded-3xl flex items-center justify-center shadow-[0_8px_30px_rgb(0,0,0,0.06)] -rotate-[15deg] border border-white">
+                        <i class="ph-fill ph-lightning text-transparent bg-clip-text bg-gradient-to-br from-[#0084f5] to-purple-400 text-3xl"></i>
+                    </div>
+                    
+                    <p class="text-gray-600 text-[15px] leading-relaxed relative z-10">
+                        Trouver un nouveau poste aujourd'hui peut sembler insurmontable — des candidatures interminables, des recruteurs silencieux et des offres qui disparaissent. Pas étonnant que décrocher un entretien semble plus difficile que jamais.
+                    </p>
+                </div>
+
+                <!-- Right Blue Block -->
+                <div class="bg-primary text-white rounded-[2rem] p-10 md:p-12 text-left md:w-[50%] z-20 shadow-[0_20px_50px_rgba(0,132,245,0.25)] md:-ml-16 md:py-16 mt-8 md:mt-0">
+                    <h3 class="text-[1.7rem] font-medium mb-5 tracking-tight">SKOR change tout</h3>
+                    <p class="text-blue-50 text-[15px] leading-relaxed opacity-90">
+                        Même les candidats qualifiés sont ignorés lorsque leurs candidatures sont noyées sur des sites saturés ou rejetées par des systèmes automatisés. Des heures d'efforts pour adapter les CV, remplir des formulaires et rédiger des lettres de motivation — et pourtant la plupart n'arrivent jamais sur le bureau d'un recruteur.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="py-24 border-t border-gray-100">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-2 tracking-tight">Comment l'IA trouve votre emploi</h2>
+                <p class="text-gray-500 text-sm">3 étapes simples. Des résultats garantis.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 max-w-5xl mx-auto">
+                <!-- Step 1 -->
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-primaryLight text-primary rounded-full flex items-center justify-center font-bold text-lg mx-auto mb-6">1</div>
+                    <div class="flex items-center justify-center gap-2 mb-3 text-primary font-bold">
+                        <i class="ph-fill ph-sliders-horizontal"></i>
+                        <h3>Vos Préférences</h3>
+                    </div>
+                    <p class="text-gray-500 text-sm leading-relaxed px-4">
+                        Créez votre profil. Indiquez vos attentes salariales, votre localisation, et laissez l'IA générer le CV parfait pour passer les filtres.
+                    </p>
+                </div>
+                <!-- Step 2 -->
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-primaryLight text-primary rounded-full flex items-center justify-center font-bold text-lg mx-auto mb-6">2</div>
+                    <div class="flex items-center justify-center gap-2 mb-3 text-primary font-bold">
+                        <i class="ph-fill ph-magnifying-glass"></i>
+                        <h3>Matching Intelligent</h3>
+                    </div>
+                    <p class="text-gray-500 text-sm leading-relaxed px-4">
+                        Notre algorithme scanne des millions d'offres en temps réel pour trouver les rôles qui correspondent exactement à vos compétences.
+                    </p>
+                </div>
+                <!-- Step 3 -->
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-primaryLight text-primary rounded-full flex items-center justify-center font-bold text-lg mx-auto mb-6">3</div>
+                    <div class="flex items-center justify-center gap-2 mb-3 text-primary font-bold">
+                        <i class="ph-fill ph-paper-plane-tilt"></i>
+                        <h3>Candidature Auto</h3>
+                    </div>
+                    <p class="text-gray-500 text-sm leading-relaxed px-4">
+                        SKOR postule automatiquement aux offres validées, en générant des lettres de motivation sur-mesure pour chaque entreprise.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Showcase -->
+        <section class="py-24">
+            <div class="bg-[#f4f5fa] rounded-[2.5rem] p-10 md:p-16 text-center shadow-sm border border-gray-50">
+                <h2 class="text-[2rem] md:text-[2.5rem] font-medium mb-4 tracking-tight text-gray-900">Obtenez des entretiens plus rapidement avec l'IA</h2>
+                <p class="text-gray-500 mb-14 text-[0.95rem]">Ne perdez plus des heures sur des candidatures interminables. Avec SKOR, trouver et postuler au poste idéal ne prend que quelques minutes.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Feature 1: Auto Applications -->
+                    <div class="feature-card bg-white p-2 rounded-[2rem] soft-shadow flex flex-col overflow-hidden border border-gray-100">
+                        <div class="image-container w-full h-56 relative bg-gradient-to-b from-[#f9f8ff] to-white flex items-center justify-center rounded-[1.5rem] overflow-hidden">
+                            <img src="assets/images/feature_auto_apply.png" alt="Auto Applications AI" class="w-full h-full object-cover">
+                        </div>
+                        <div class="px-6 py-8 text-center">
+                            <h3 class="font-semibold text-lg mb-3 text-gray-900">Auto Applications avec l'IA</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">Votre recherche d'emploi s'effectue automatiquement – l'IA identifie les postes pertinents, remplit les détails et postule pour vous, vous aidant à atteindre plus d'employeurs plus vite.</p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2: Access Millions -->
+                    <div class="feature-card bg-white p-2 rounded-[2rem] soft-shadow flex flex-col overflow-hidden border border-gray-100">
+                        <div class="image-container w-full h-56 relative bg-gradient-to-b from-[#f9f8ff] to-white flex items-center justify-center rounded-[1.5rem] overflow-hidden">
+                            <img src="assets/images/feature_folder.png" alt="Access Millions of Jobs" class="w-full h-full object-cover">
+                        </div>
+                        <div class="px-6 py-8 text-center">
+                            <h3 class="font-semibold text-lg mb-3 text-gray-900">Accès à des millions d'offres</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">Découvrez et postulez aux opportunités les plus pertinentes parmi des millions d'annonces grâce à notre plateforme automatisée propulsée par l'IA.</p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 3: ATS Resumes -->
+                    <div class="feature-card bg-white p-2 rounded-[2rem] soft-shadow flex flex-col overflow-hidden border border-gray-100">
+                        <div class="image-container w-full h-56 relative bg-gradient-to-b from-[#f9f8ff] to-white flex items-center justify-center rounded-[1.5rem] overflow-hidden">
+                            <img src="assets/images/feature_resume.png" alt="ATS-Friendly Resumes" class="w-full h-full object-cover">
+                        </div>
+                        <div class="px-6 py-8 text-center">
+                            <h3 class="font-semibold text-lg mb-3 text-gray-900">CV Optimisés pour l'ATS</h3>
+                            <p class="text-gray-500 text-sm leading-relaxed">Votre CV est personnalisé pour chaque candidature – s'assurant qu'il soit remarqué par les recruteurs. Les lettres de motivation sont générées en quelques secondes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="py-24 max-w-3xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-2 tracking-tight">Questions Fréquentes</h2>
+                <p class="text-gray-500 text-sm">Tout ce que vous devez savoir pour démarrer avec l'IA.</p>
+            </div>
+
+            <div class="space-y-1">
+                <!-- FAQ 1 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        Comment fonctionne la recherche d'emploi par l'IA ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            SKOR utilise l'intelligence artificielle pour automatiser l'intégralité de votre recherche d'emploi. Une fois votre CV téléchargé et vos préférences définies, notre IA analyse des millions d'offres, identifie les postes correspondant à vos compétences, adapte votre CV pour chaque candidature et la soumet à votre place — vous faisant gagner des heures de travail manuel chaque jour.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- FAQ 2 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        L'IA peut-elle vraiment postuler à ma place ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            Oui. La fonctionnalité de candidature automatique de SKOR gère tout le cycle de candidature. Elle trouve les offres pertinentes, personnalise votre CV et votre lettre de motivation, remplit les formulaires et soumet tout automatiquement. Vous gardez le contrôle en définissant vos filtres pour le poste, le lieu, le salaire et le type de contrat.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        À combien d'offres SKOR peut-il postuler par jour ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            SKOR peut soumettre des dizaines de candidatures personnalisées par jour, selon votre abonnement et vos préférences. Contrairement aux candidatures manuelles qui prennent 20 à 30 minutes chacune, notre IA gère l'ensemble du processus en quelques secondes, tout en personnalisant chaque envoi pour correspondre aux exigences du poste.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        L'automatisation des candidatures est-elle sûre ? Les employeurs le sauront-ils ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            Absolument sûr. Chaque candidature est personnalisée individuellement avec un CV et une lettre de motivation adaptés, de sorte qu'elle ressemble exactement à une soumission manuelle. Les recruteurs et les systèmes ATS reçoivent une candidature professionnelle et unique — pas un envoi massif et générique.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        Qu'est-ce qu'un CV optimisé pour les ATS, et pourquoi est-ce important ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            Un ATS (Applicant Tracking System) est un logiciel utilisé par la majorité des entreprises pour filtrer les CV avant qu'un recruteur ne les voie. Un CV optimisé pour les ATS utilise le bon formatage et les mots-clés pertinents pour passer ces filtres automatisés. SKOR optimise automatiquement votre CV pour répondre aux exigences ATS de chaque emploi, augmentant ainsi vos chances d'être lu par un humain.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 6 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        Combien de temps faut-il pour commencer à obtenir des entretiens ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            La plupart des utilisateurs commencent à recevoir des invitations à des entretiens dans les 1 à 2 premières semaines d'utilisation de SKOR. Comme notre IA postule à des postes très pertinents avec des documents adaptés, le taux de retour est nettement supérieur à celui des candidatures manuelles. Plus vos préférences sont précises, meilleurs seront vos résultats.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 7 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        Quels types d'emplois SKOR couvre-t-il ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            SKOR couvre des millions d'offres d'emploi dans tous les secteurs et niveaux d'expérience — des postes de débutant aux postes de direction. Que vous cherchiez des rôles en télétravail, hybrides ou sur site dans la tech, la finance, la santé, le marketing ou tout autre domaine, notre IA trouve et postule aux opportunités pertinentes pour vous.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 8 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        En quoi SKOR est-il différent des sites d'emploi classiques ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            Les sites d'emploi traditionnels comme Indeed ou LinkedIn vous obligent à chercher, filtrer, adapter et soumettre chaque candidature manuellement. SKOR automatise tout ce processus grâce à l'IA — il trouve les emplois correspondants, personnalise votre CV, rédige des lettres de motivation et postule pour vous. Considérez-le comme un assistant personnel de recherche d'emploi travaillant 24h/24 et 7j/7.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 9 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        Puis-je annuler mon abonnement à tout moment ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            Oui. Vous pouvez annuler votre abonnement SKOR à tout moment depuis les paramètres de votre compte. Il n'y a aucun contrat à long terme ni frais cachés.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 10 -->
+                <div class="faq-item border-b border-gray-100">
+                    <button class="w-full py-5 text-left font-semibold text-gray-800 flex justify-between items-center focus:outline-none" onclick="this.parentElement.classList.toggle('active')">
+                        Mes données personnelles et les informations de mon CV sont-elles sécurisées ?
+                        <i class="ph-bold ph-plus text-gray-400 faq-icon transition-transform"></i>
+                    </button>
+                    <div class="faq-content">
+                        <div class="pb-5 text-gray-500 text-sm leading-relaxed">
+                            Votre confidentialité et la sécurité de vos données sont notre priorité absolue. Toutes les informations personnelles et les données de votre CV sont cryptées et stockées de manière sécurisée. Nous ne partageons jamais vos données avec des tiers sans votre consentement. SKOR utilise vos informations uniquement pour trouver et postuler à des emplois en votre nom.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom CTA -->
+        <section class="py-12 mb-24">
+            <div class="relative bg-primary text-white rounded-[3rem] p-12 md:p-20 text-center shadow-xl shadow-blue-200 overflow-hidden">
+                <!-- Enhanced Blurred Background Image -->
+                <div class="absolute inset-0 z-0">
+                    <img src="assets/images/light_hero.png" alt="Background" class="w-full h-full object-cover blur-lg opacity-50 scale-105">
+                    <!-- Darker blue overlay for better visibility of the image texture -->
+                    <div class="absolute inset-0 bg-primary/70"></div>
+                </div>
+
+                <div class="relative z-10">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-6 max-w-4xl mx-auto tracking-tight leading-tight flex flex-wrap items-center justify-center gap-4 md:gap-x-6">
+                        <span>Obtenez un entretien dans l'entreprise de vos rêves plus vite avec</span> <img src="assets/images/logo.png" alt="SKOR" class="h-8 md:h-12 w-auto brightness-0 invert inline-block ml-1 md:ml-0">
+                    </h2>
+                    <p class="text-blue-50 mb-10 text-lg font-medium opacity-90">Rejoignez des milliers de candidats qui ont automatisé leur recherche.</p>
+                    <button class="bg-white text-primary font-bold text-lg px-10 py-4 rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all">
+                        S'inscrire maintenant
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-100 py-10 bg-white">
+        <div class="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2">
+                <img src="assets/images/logo.png" alt="SKOR Logo" class="h-6 w-auto">
+                <span class="text-xs text-gray-400 ml-2">© 2026. Tous droits réservés.</span>
+            </div>
+            
+            <div class="flex items-center gap-8 text-sm font-medium text-gray-500">
+                <a href="#" class="hover:text-primary transition-colors">Mentions légales</a>
+                <a href="#" class="hover:text-primary transition-colors">Confidentialité</a>
+                <a href="#" class="hover:text-primary transition-colors">CGV</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Report Problem Components -->
+    <button class="report-button" id="reportBtn">
+        <i class="ph-bold ph-warning-circle text-lg"></i>
+        <span>Signaler un problème</span>
+    </button>
+
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-card">
+            <button class="absolute top-6 right-6 text-gray-400 hover:text-gray-600" id="closeReport">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+            
+            <div id="step1">
+                <div class="flex justify-center mb-8">
+                    <img src="assets/images/logo.png" alt="SKOR" class="h-8 w-auto">
+                </div>
+                <h3 class="text-xl font-bold text-center mb-8">Quels problèmes avez-vous rencontrés ? *</h3>
+                <div class="mb-8">
+                    <button class="report-option" onclick="selectIssue(this, 'Navigation confuse')">Navigation confuse</button>
+                    <button class="report-option" onclick="selectIssue(this, 'Problèmes de connexion')">Problèmes de connexion</button>
+                    <button class="report-option" onclick="selectIssue(this, 'Erreurs techniques ou bugs')">Erreurs techniques ou bugs</button>
+                    <button class="report-option" onclick="selectIssue(this, 'Autre')">Autre</button>
+                </div>
+                <button class="w-full py-4 bg-[#6366f1] text-white rounded-xl font-bold opacity-50 cursor-not-allowed" id="nextStep" disabled>OK</button>
+            </div>
+
+            <div id="step2" class="hidden">
+                <div class="flex justify-center mb-8">
+                    <img src="assets/images/logo.png" alt="SKOR" class="h-8 w-auto">
+                </div>
+                <h3 class="text-xl font-bold text-center mb-8">Veuillez partager des détails supplémentaires... *</h3>
+                <textarea placeholder="Tapez votre réponse ici..." class="w-full h-32 bg-gray-50 border border-gray-100 rounded-xl p-4 text-gray-900 outline-none focus:border-[#6366f1] mb-4 font-medium resize-none"></textarea>
+                <div class="text-[10px] text-gray-400 font-bold mb-8 uppercase tracking-widest">Shift + Entrée pour un saut de ligne</div>
+                <button class="w-full py-4 bg-[#6366f1] text-white rounded-xl font-bold" onclick="showStep(3)">Envoyer</button>
+            </div>
+
+            <div id="step3" class="hidden">
+                <div class="text-center py-8">
+                    <div class="w-16 h-16 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="ph-fill ph-check-circle text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Merci pour votre retour !</h3>
+                    <p class="text-gray-500 font-medium mb-8 text-sm">Nous apprécions votre temps et utiliserons vos commentaires pour améliorer votre expérience.</p>
+                    <button class="w-full py-4 bg-gray-100 text-gray-800 rounded-xl font-bold hover:bg-gray-200" onclick="closeModal()">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('reportModal');
+        const reportBtn = document.getElementById('reportBtn');
+        const closeBtn = document.getElementById('closeReport');
+        const nextBtn = document.getElementById('nextStep');
+        let selectedIssue = "";
+
+        reportBtn.onclick = () => {
+            modal.classList.add('active');
+            showStep(1);
+        };
+
+        closeBtn.onclick = closeModal;
+        modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        function showStep(n) {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step' + n).classList.remove('hidden');
+        }
+
+        function selectIssue(btn, val) {
+            document.querySelectorAll('.report-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedIssue = val;
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        nextBtn.onclick = () => showStep(2);
+    </script>
+    <style>
+        /* Premium Hero Transitions */
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 1.2s ease-in-out;
+            z-index: 1;
+        }
+        .hero-slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+        .hero-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.1);
+            transition: transform 4.5s linear;
+        }
+        .hero-slide.active img {
+            transform: scale(1.02);
+        }
+        
+        .hero-dot {
+            height: 4px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.5s ease;
+        }
+        .hero-dot.active {
+            background: #0084f5;
+            width: 32px;
+        }
+        .hero-dot.inactive {
+            width: 8px;
+        }
+
+        /* Feature Card Hover Effects */
+        .feature-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.1);
+            border-color: rgba(0, 132, 245, 0.2);
+        }
+        .feature-card .image-container img {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .feature-card:hover .image-container img {
+            transform: scale(1.08);
+        }
+    </style>
+
+    <script>
+        const HERO_IMAGES = [
+            'assets/images/light_hero.png',
+            'assets/images/light_hero 2.png',
+            'assets/images/light_hero 3.png'
+        ];
+
+        let currentIdx = 0;
+        let timer = null;
+
+        function initHeroCarousel() {
+            const root = document.getElementById('hero-image-root');
+            if (!root) return;
+
+            // Create slides
+            root.innerHTML = HERO_IMAGES.map((src, i) => `
+                <div class="hero-slide ${i === 0 ? 'active' : ''}" data-index="${i}">
+                    <img src="${src}" alt="Hero ${i + 1}">
+                </div>
+            `).join('') + `
+                <div class="absolute bottom-6 left-6 flex gap-2 z-50" id="hero-dots">
+                    ${HERO_IMAGES.map((_, i) => `<div class="hero-dot ${i === 0 ? 'active' : 'inactive'}"></div>`).join('')}
+                </div>
+            `;
+
+            root.style.cursor = 'pointer';
+            root.onclick = nextSlide;
+
+            startTimer();
+            console.log("Vanilla Hero Carousel Initialized");
+        }
+
+        function nextSlide() {
+            const slides = document.querySelectorAll('.hero-slide');
+            const dots = document.querySelectorAll('.hero-dot');
+            
+            slides[currentIdx].classList.remove('active');
+            dots[currentIdx].classList.remove('active');
+            dots[currentIdx].classList.add('inactive');
+
+            currentIdx = (currentIdx + 1) % HERO_IMAGES.length;
+
+            slides[currentIdx].classList.add('active');
+            dots[currentIdx].classList.remove('inactive');
+            dots[currentIdx].classList.add('active');
+
+            resetTimer();
+        }
+
+        function startTimer() {
+            timer = setInterval(nextSlide, 4000);
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            startTimer();
+        }
+
+        // Initialize
+        if (document.readyState === 'complete') {
+            initHeroCarousel();
+        } else {
+            window.addEventListener('load', initHeroCarousel);
+        }
+    </script>
+</body>
+</html>
